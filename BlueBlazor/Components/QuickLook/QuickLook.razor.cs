@@ -17,6 +17,12 @@ public partial class QuickLook : BlueComponentBase, IAsyncDisposable
     [Parameter]
     public RenderFragment? TriggerContent { get; set; }
 
+    /// <summary>
+    /// When you define a card trigger content, a hover card will be shown first and open the Quick Look from a button inside it.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? CardTriggerContent { get; set; }
+
     [Parameter]
     public string? Title { get; set; }
 
