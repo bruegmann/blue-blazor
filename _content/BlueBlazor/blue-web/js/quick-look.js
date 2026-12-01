@@ -1,4 +1,5 @@
 import { dialog } from "@ui-sdk/core/dialog";
+import { hoverCard } from "@ui-sdk/core/hover-card";
 import { createParts, wrappedButton } from "@ui-sdk/web";
 // src/js/quick-look.ts
 var instances = /* @__PURE__ */ new Map();
@@ -7,6 +8,17 @@ var contents = /* @__PURE__ */ new WeakMap();
 var owners = /* @__PURE__ */ new WeakMap();
 function ownedPart(root, selector) {
 	return [...root.querySelectorAll(selector)].find((part) => part.closest("bl-quick-look") === root);
+}
+function hoverCardOf(root) {
+	return ownedPart(root, "bl-quick-look-hover-card");
+}
+function hoverCardLink(root) {
+	const card = hoverCardOf(root);
+	const trigger = card && [...card.querySelectorAll("bl-quick-look-hover-card-trigger")].find((part) => part.closest("bl-quick-look-hover-card") === card);
+	return (trigger && wrappedButton(trigger)) ?? void 0;
+}
+function inHoverCard(trigger) {
+	return trigger.closest("bl-quick-look-hover-card-content") !== null;
 }
 function contentOf(root) {
 	return contents.get(root) ?? ownedPart(root, "bl-quick-look-content");
@@ -75,7 +87,7 @@ function bindHover(root, api) {
 			if (!button.isConnected || button.closest("bl-quick-look") !== root || button.matches(":disabled, [aria-disabled=\"true\"]") || anyOpen()) return;
 			if (!contentOf(root)) throw new Error("Quick Look requires a bl-quick-look-content part.");
 			triggerBounds = button.getBoundingClientRect();
-			returnTargets.set(root, button);
+			returnTargets.set(root, inHoverCard(trigger) && hoverCardLink(root) || button);
 			hoverOpen = true;
 			api.setOpen(true);
 			if (!api.isOpen()) hoverOpen = false;
@@ -87,8 +99,11 @@ function bindHover(root, api) {
 		if (button && !(event.relatedTarget instanceof Node && button.contains(event.relatedTarget))) cancelOpen();
 	}, options);
 	root.addEventListener("click", (event) => {
-		if (!eventPart(event, "bl-quick-look-trigger")) return;
-		returnTargets.delete(root);
+		const trigger = eventPart(event, "bl-quick-look-trigger");
+		if (!trigger) return;
+		const link = inHoverCard(trigger) ? hoverCardLink(root) : void 0;
+		if (link) returnTargets.set(root, link);
+		else returnTargets.delete(root);
 		activate();
 	}, {
 		...options,
@@ -124,7 +139,11 @@ function bindHover(root, api) {
 		cancelOpen();
 		cancelClose();
 		queueMicrotask(() => {
-			if (listeners.signal.aborted || api.isOpen()) return;
+			if (listeners.signal.aborted) return;
+			if (api.isOpen()) {
+				hoverCardOf(root)?.api?.close();
+				return;
+			}
 			hoverOpen = false;
 			blockedUntilExit = pointer !== void 0 && containsPoint(triggerBounds, pointer);
 		});
@@ -190,4 +209,37 @@ var { Root: QuickLook, Trigger: QuickLookTrigger, Backdrop: QuickLookBackdrop, C
 		target: wrappedButton,
 		display: "contents"
 	}
+});
+var { Root: QuickLookHoverCard, Trigger: QuickLookHoverCardTrigger, Content: QuickLookHoverCardContent, Arrow: QuickLookHoverCardArrow } = createParts(hoverCard, {
+	root: {
+		tag: "bl-quick-look-hover-card",
+		display: "contents",
+		state: { open: {
+			get: (api) => api.isOpen(),
+			set: (api, value) => api.setOpen(value)
+		} },
+		api: [
+			"isOpen",
+			"setOpen",
+			"open",
+			"close",
+			"toggle",
+			"focus"
+		],
+		render: (card) => {
+			if (!card.hasAttribute("delay")) card.setAttribute("delay", "300");
+		}
+	},
+	trigger: {
+		tag: "bl-quick-look-hover-card-trigger",
+		target: wrappedButton,
+		display: "contents"
+	},
+	content: {
+		tag: "bl-quick-look-hover-card-content",
+		render: (content) => {
+			if (!content.hasAttribute("side")) content.setAttribute("side", "right");
+		}
+	},
+	arrow: "bl-quick-look-hover-card-arrow"
 });

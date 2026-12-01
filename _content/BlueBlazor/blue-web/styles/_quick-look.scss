@@ -51,7 +51,44 @@ bl-quick-look-content:is([data-starting-style], [data-ending-style]) {
     opacity: 0;
 }
 
+bl-quick-look-hover-card {
+    display: contents;
+}
+
+bl-quick-look-hover-card-content[hidden] {
+    display: none !important;
+}
+
+bl-quick-look-hover-card-content {
+    z-index: 19;
+    transform-origin: var(--transform-origin);
+    opacity: 1;
+    transition:
+        opacity 150ms ease,
+        scale 150ms ease;
+}
+
+bl-quick-look-hover-card-content:is([data-starting-style], [data-ending-style]) {
+    scale: 0.96;
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion) {
+    bl-quick-look-hover-card-content {
+        transition: none;
+    }
+}
+
 // Themed styles
+
+bl-quick-look-hover-card-content.blue-quick-look-hover-card {
+    max-width: min(20rem, calc(100vw - 2rem));
+    border: var(--bs-border-width) var(--bs-border-style) var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    background-color: var(--bs-body-bg);
+    color: var(--bs-body-color);
+    box-shadow: var(--bs-box-shadow);
+}
 
 bl-quick-look-content.blue-quick-look {
     border: var(--bs-border-width) var(--bs-border-style) var(--bs-border-color);
