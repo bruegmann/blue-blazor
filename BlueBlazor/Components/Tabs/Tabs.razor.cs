@@ -35,6 +35,12 @@ public partial class Tabs : ComponentBase
     [Parameter]
     public bool Underline { get; set; } = false;
 
+    /// <summary>
+    /// Tab items will be stretched horizontally.
+    /// </summary>
+    [Parameter]
+    public bool Stretched { get; set; }
+
     [Parameter]
     public int ActiveTabIndex { get; set; }
 

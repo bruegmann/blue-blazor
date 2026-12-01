@@ -1,0 +1,7 @@
+.nav-item-stretched {
+    flex-grow: 1;
+}
+
+.nav-item-stretched > .nav-link {
+    width: 100%;
+}
