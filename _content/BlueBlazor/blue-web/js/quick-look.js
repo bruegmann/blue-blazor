@@ -3,8 +3,22 @@ import { createParts, wrappedButton } from "@ui-sdk/web";
 // src/js/quick-look.ts
 var instances = /* @__PURE__ */ new Map();
 var returnTargets = /* @__PURE__ */ new WeakMap();
+var contents = /* @__PURE__ */ new WeakMap();
+var owners = /* @__PURE__ */ new WeakMap();
 function ownedPart(root, selector) {
 	return [...root.querySelectorAll(selector)].find((part) => part.closest("bl-quick-look") === root);
+}
+function contentOf(root) {
+	return contents.get(root) ?? ownedPart(root, "bl-quick-look-content");
+}
+function portalTarget(root) {
+	const tree = root.getRootNode();
+	const selector = root.getAttribute("container");
+	if (selector) {
+		const target = (tree instanceof ShadowRoot || tree instanceof Document ? tree : root.ownerDocument).querySelector(selector) ?? root.ownerDocument.querySelector(selector);
+		if (target) return target;
+	}
+	return tree instanceof ShadowRoot ? tree : root.ownerDocument.body;
 }
 function bindHover(root, api) {
 	const document = root.ownerDocument;
@@ -59,7 +73,7 @@ function bindHover(root, api) {
 		openTimer = setTimeout(() => {
 			openTimer = void 0;
 			if (!button.isConnected || button.closest("bl-quick-look") !== root || button.matches(":disabled, [aria-disabled=\"true\"]") || anyOpen()) return;
-			if (!ownedPart(root, "bl-quick-look-content")) throw new Error("Quick Look requires a bl-quick-look-content part.");
+			if (!contentOf(root)) throw new Error("Quick Look requires a bl-quick-look-content part.");
 			triggerBounds = button.getBoundingClientRect();
 			returnTargets.set(root, button);
 			hoverOpen = true;
@@ -80,8 +94,8 @@ function bindHover(root, api) {
 		...options,
 		capture: true
 	});
-	for (const type of ["pointerdown", "keydown"]) root.addEventListener(type, (event) => {
-		if (eventPart(event, "bl-quick-look-content")) activate();
+	for (const type of ["pointerdown", "keydown"]) document.addEventListener(type, (event) => {
+		if (event.target instanceof Node && contentOf(root)?.contains(event.target)) activate();
 	}, {
 		...options,
 		capture: true
@@ -92,7 +106,7 @@ function bindHover(root, api) {
 		const overTrigger = containsPoint(triggerBounds, event);
 		if (!overTrigger) blockedUntilExit = false;
 		if (!hoverOpen) return;
-		const content = ownedPart(root, "bl-quick-look-content");
+		const content = contentOf(root);
 		if (overTrigger || containsPoint(content?.getBoundingClientRect(), event)) cancelClose();
 		else scheduleClose();
 	}, {
@@ -120,6 +134,7 @@ function bindHover(root, api) {
 		activate();
 		instances.delete(root);
 		returnTargets.delete(root);
+		contents.delete(root);
 	};
 }
 var { Root: QuickLook, Trigger: QuickLookTrigger, Backdrop: QuickLookBackdrop, Content: QuickLookContent, Title: QuickLookTitle, Description: QuickLookDescription, Close: QuickLookClose } = createParts(dialog, {
@@ -139,7 +154,17 @@ var { Root: QuickLook, Trigger: QuickLookTrigger, Backdrop: QuickLookBackdrop, C
 			"getPayload",
 			"focus"
 		],
-		render: (root, instance) => bindHover(root, instance.api)
+		render: (root, instance) => bindHover(root, instance.api),
+		portal: {
+			slots: ["backdrop", "content"],
+			container: (root, part) => {
+				if (part.slot === "content") {
+					contents.set(root, part.el);
+					owners.set(part.el, root);
+				}
+				return portalTarget(root);
+			}
+		}
 	},
 	trigger: {
 		tag: "bl-quick-look-trigger",
@@ -150,7 +175,7 @@ var { Root: QuickLook, Trigger: QuickLookTrigger, Backdrop: QuickLookBackdrop, C
 	content: {
 		tag: "bl-quick-look-content",
 		context: (content) => {
-			const root = content.closest("bl-quick-look");
+			const root = owners.get(content) ?? content.closest("bl-quick-look");
 			return { finalFocus: () => {
 				if (!root) return;
 				const trigger = ownedPart(root, "bl-quick-look-trigger");
