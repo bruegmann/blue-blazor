@@ -1663,6 +1663,26 @@ Wrapper for native [fieldset element](https://developer.mozilla.org/docs/Web/HTM
     </div>
 </FieldSet>
 ```
+### Card
+
+```razor
+<FieldSet Legend="Choose your favorite monster" Card>
+    <div class="form-check">
+        <input class="form-check-input" type="radio" id="kraken" name="monster" value="K" />
+        <label class="form-check-label" for="kraken">Kraken</label>
+    </div>
+
+    <div class="form-check">
+        <input class="form-check-input" type="radio" id="sasquatch" name="monster" value="S" />
+        <label class="form-check-label" for="sasquatch">Sasquatch</label>
+    </div>
+
+    <div class="form-check">
+        <input class="form-check-input" type="radio" id="mothman" name="monster" value="M" />
+        <label class="form-check-label" for="mothman">Mothman</label>
+    </div>
+</FieldSet>
+```
 ### Customize
 
 ```razor
@@ -2541,7 +2561,7 @@ Generates a QR code. Uses Web Component [`wa-qr-code`](https://webawesome.com/do
     </CardTriggerContent>
 
     <TriggerContent>
-        <Button Label="Hover or focus to trigger the Quick Look" Sm Variant="Variant.Outline" Color="Color.Primary">
+        <Button Label="Quick Look" Sm Variant="Variant.Outline" Color="Color.Primary">
             <IconBefore><BiEyeFill /></IconBefore>
         </Button>
     </TriggerContent>

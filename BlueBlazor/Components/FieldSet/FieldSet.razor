@@ -1,7 +1,7 @@
 ﻿@namespace BlueBlazor.Components
 @inherits BlueComponentBase
 
-<fielset class="@Class" style="@Style" @attributes="AdditionalAttributes">
-    <legend class="blue-label">@Legend@LegendContent</legend>
+<fielset class="@ClassValue" style="@Style" @attributes="AdditionalAttributes">
+    <legend class="@LegendClassValue">@Legend@LegendContent</legend>
     <div class="@BodyClassValue">@ChildContent</div>
 </fielset>

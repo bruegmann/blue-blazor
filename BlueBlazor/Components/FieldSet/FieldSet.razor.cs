@@ -7,7 +7,10 @@ namespace BlueBlazor.Components;
 /// </summary>
 public partial class FieldSet : BlueComponentBase
 {
+    private string? ClassValue => new CssBuilder(Class).AddClass("card", Card).Build();
+    private string? LegendClassValue => new CssBuilder("blue-label").AddClass("card-header", Card).Build();
     private string? BodyClassValue => new CssBuilder().AddClass("hstack", !VerticalStack)
+        .AddClass("card-body", Card)
         .AddClass("vstack", VerticalStack)
         .AddClass($"gap-{Gap}").Build();
 
@@ -16,6 +19,9 @@ public partial class FieldSet : BlueComponentBase
 
     [Parameter]
     public RenderFragment? LegendContent { get; set; }
+
+    [Parameter]
+    public bool Card { get; set; }
 
     [Parameter]
     public RenderFragment? ChildContent { get; set; }

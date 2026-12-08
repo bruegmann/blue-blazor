@@ -1,0 +1,3 @@
+.card-header.blue-label {
+    padding-inline: var(--bs-card-cap-padding-x);
+}
