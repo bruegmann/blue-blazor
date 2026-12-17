@@ -27,7 +27,7 @@
     height: auto;
     background-color: var(--blue-menu-item-indicator-bg);
     border-radius: 1rem;
-    animation: blue-menu-item-indicator-in-from-side 0.2s ease-in-out;
+    animation: blue-menu-item-indicator-in-from-side var(--blue-motion-duration) var(--blue-motion-easing-move);
 
     @media (prefers-reduced-motion) {
         animation-duration: 0s;
@@ -41,7 +41,7 @@
     transform: translateX(-50%);
     width: 2em;
     height: 3px;
-    animation: blue-menu-item-indicator-in-from-below 0.2s ease-in-out;
+    animation: blue-menu-item-indicator-in-from-below var(--blue-motion-duration) var(--blue-motion-easing-move);
 
     @media (prefers-reduced-motion) {
         animation-duration: 0s;

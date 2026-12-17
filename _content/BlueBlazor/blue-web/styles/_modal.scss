@@ -48,9 +48,9 @@ dialog.blue-modal {
 
     & > :is(.modal-dialog, .offcanvas) {
         transition:
-            display 0.2s allow-discrete,
-            overlay 0.2s allow-discrete;
-        animation: blue-modal-close 0.2s forwards;
+            display var(--blue-motion-duration) allow-discrete,
+            overlay var(--blue-motion-duration) allow-discrete;
+        animation: blue-modal-close var(--blue-motion-duration) var(--blue-motion-easing) forwards;
     }
 
     .offcanvas-backdrop {
@@ -94,7 +94,7 @@ dialog.blue-modal {
 dialog.blue-modal[open] {
     display: block;
     & > :is(.modal-dialog, .offcanvas) {
-        animation: blue-modal-open 0.2s forwards;
+        animation: blue-modal-open var(--blue-motion-duration) var(--blue-motion-easing) forwards;
     }
 }
 
@@ -110,7 +110,7 @@ dialog.blue-modal[open] {
     --bs-backdrop-bg: #000;
     --bs-backdrop-opacity: 0.5;
     background-color: var(--bs-backdrop-bg);
-    transition: opacity 0.2s;
+    transition: opacity var(--blue-motion-duration) var(--blue-motion-easing);
     opacity: 0;
 }
 

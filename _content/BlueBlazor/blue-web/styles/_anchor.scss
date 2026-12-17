@@ -8,6 +8,39 @@
         margin: 0;
         padding: 0;
         border: 0;
+
+        // Don't use `translate` here, it's needed for centering in `.blue-anchored-fallback`.
+        transition:
+            opacity var(--blue-motion-duration-fast) var(--blue-motion-easing),
+            scale var(--blue-motion-duration-fast) var(--blue-motion-easing-move);
+
+        // Without support for `overlay` the popover would leave the top layer immediately when closing.
+        // In this case it only animates when opening.
+        @supports (overlay: auto) {
+            transition:
+                opacity var(--blue-motion-duration-fast) var(--blue-motion-easing),
+                scale var(--blue-motion-duration-fast) var(--blue-motion-easing-move),
+                display var(--blue-motion-duration-fast) allow-discrete,
+                overlay var(--blue-motion-duration-fast) allow-discrete;
+        }
+
+        @media (prefers-reduced-motion) {
+            transition: none;
+        }
+    }
+
+    &[popover]:not(:popover-open) {
+        opacity: 0;
+        scale: 0.98;
+        // Don't block clicks while closing
+        pointer-events: none;
+    }
+
+    @starting-style {
+        &[popover]:popover-open {
+            opacity: 0;
+            scale: 0.98;
+        }
     }
 }
 

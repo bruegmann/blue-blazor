@@ -119,6 +119,12 @@ $corner-shape: #{round} !default;
     --blue-read-view-padding-x: #{$input-btn-padding-x};
     --blue-read-view-padding-y: #{$input-btn-padding-y};
     --blue-read-view-transition: background 0.2s;
+
+    // Motion
+    --blue-motion-duration-fast: 0.15s;
+    --blue-motion-duration: 0.2s;
+    --blue-motion-easing: ease;
+    --blue-motion-easing-move: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @include color-mode(dark, true) {

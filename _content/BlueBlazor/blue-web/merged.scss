@@ -1,5 +1,5 @@
 /*!
- * Blue Web v1.39.0 (https://bruegmann.github.io/blue-web)
+ * Blue Web v1.40.0 (https://bruegmann.github.io/blue-web)
  * Licensed under GNU General Public License v3.0 (https://github.com/bruegmann/blue-web/blob/master/LICENSE).
 */
 
@@ -3793,6 +3793,12 @@ $corner-shape: #{round} !default;
     --blue-read-view-padding-x: #{$input-btn-padding-x};
     --blue-read-view-padding-y: #{$input-btn-padding-y};
     --blue-read-view-transition: background 0.2s;
+
+    // Motion
+    --blue-motion-duration-fast: 0.15s;
+    --blue-motion-duration: 0.2s;
+    --blue-motion-easing: ease;
+    --blue-motion-easing-move: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @include color-mode(dark, true) {
@@ -3846,7 +3852,7 @@ $corner-shape: #{round} !default;
     height: auto;
     background-color: var(--blue-menu-item-indicator-bg);
     border-radius: 1rem;
-    animation: blue-menu-item-indicator-in-from-side 0.2s ease-in-out;
+    animation: blue-menu-item-indicator-in-from-side var(--blue-motion-duration) var(--blue-motion-easing-move);
 
     @media (prefers-reduced-motion) {
         animation-duration: 0s;
@@ -3860,7 +3866,7 @@ $corner-shape: #{round} !default;
     transform: translateX(-50%);
     width: 2em;
     height: 3px;
-    animation: blue-menu-item-indicator-in-from-below 0.2s ease-in-out;
+    animation: blue-menu-item-indicator-in-from-below var(--blue-motion-duration) var(--blue-motion-easing-move);
 
     @media (prefers-reduced-motion) {
         animation-duration: 0s;
@@ -4179,6 +4185,22 @@ $corner-shape: #{round} !default;
 @keyframes blue-menu-item-dropdown {
     from {
         transform: translateY(-50%);
+        opacity: 0;
+    }
+}
+
+// Both indicator animations use `translate` because the horizontal indicator is centered with `transform`.
+@keyframes blue-menu-item-indicator-in-from-side {
+    from {
+        translate: -100% 0;
+        opacity: 0;
+    }
+}
+
+// The distance equals the indicator's bottom offset, so it never causes overflow.
+@keyframes blue-menu-item-indicator-in-from-below {
+    from {
+        translate: 0 0.125rem;
         opacity: 0;
     }
 }
@@ -11915,9 +11937,9 @@ dialog.blue-modal {
 
     & > :is(.modal-dialog, .offcanvas) {
         transition:
-            display 0.2s allow-discrete,
-            overlay 0.2s allow-discrete;
-        animation: blue-modal-close 0.2s forwards;
+            display var(--blue-motion-duration) allow-discrete,
+            overlay var(--blue-motion-duration) allow-discrete;
+        animation: blue-modal-close var(--blue-motion-duration) var(--blue-motion-easing) forwards;
     }
 
     .offcanvas-backdrop {
@@ -11961,7 +11983,7 @@ dialog.blue-modal {
 dialog.blue-modal[open] {
     display: block;
     & > :is(.modal-dialog, .offcanvas) {
-        animation: blue-modal-open 0.2s forwards;
+        animation: blue-modal-open var(--blue-motion-duration) var(--blue-motion-easing) forwards;
     }
 }
 
@@ -11977,7 +11999,7 @@ dialog.blue-modal[open] {
     --bs-backdrop-bg: #000;
     --bs-backdrop-opacity: 0.5;
     background-color: var(--bs-backdrop-bg);
-    transition: opacity 0.2s;
+    transition: opacity var(--blue-motion-duration) var(--blue-motion-easing);
     opacity: 0;
 }
 
@@ -12272,7 +12294,7 @@ dialog.blue-modal:has(.offcanvas-start) {
     }
 
     .blue-collapse-chevron {
-        transition: transform 0.2s;
+        transition: transform var(--blue-motion-duration) var(--blue-motion-easing);
     }
 
     &[open] > summary .blue-collapse-chevron {
@@ -12283,9 +12305,9 @@ dialog.blue-modal:has(.offcanvas-start) {
         block-size: 0;
         opacity: 0;
         transition:
-            block-size 0.2s,
-            content-visibility 0.2s,
-            opacity 0.2s;
+            block-size var(--blue-motion-duration) var(--blue-motion-easing),
+            content-visibility var(--blue-motion-duration),
+            opacity var(--blue-motion-duration) var(--blue-motion-easing);
         transition-behavior: allow-discrete;
     }
 
@@ -12376,6 +12398,39 @@ dialog.blue-modal:has(.offcanvas-start) {
         margin: 0;
         padding: 0;
         border: 0;
+
+        // Don't use `translate` here, it's needed for centering in `.blue-anchored-fallback`.
+        transition:
+            opacity var(--blue-motion-duration-fast) var(--blue-motion-easing),
+            scale var(--blue-motion-duration-fast) var(--blue-motion-easing-move);
+
+        // Without support for `overlay` the popover would leave the top layer immediately when closing.
+        // In this case it only animates when opening.
+        @supports (overlay: auto) {
+            transition:
+                opacity var(--blue-motion-duration-fast) var(--blue-motion-easing),
+                scale var(--blue-motion-duration-fast) var(--blue-motion-easing-move),
+                display var(--blue-motion-duration-fast) allow-discrete,
+                overlay var(--blue-motion-duration-fast) allow-discrete;
+        }
+
+        @media (prefers-reduced-motion) {
+            transition: none;
+        }
+    }
+
+    &[popover]:not(:popover-open) {
+        opacity: 0;
+        scale: 0.98;
+        // Don't block clicks while closing
+        pointer-events: none;
+    }
+
+    @starting-style {
+        &[popover]:popover-open {
+            opacity: 0;
+            scale: 0.98;
+        }
     }
 }
 

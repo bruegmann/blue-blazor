@@ -23,6 +23,22 @@
     }
 }
 
+// Both indicator animations use `translate` because the horizontal indicator is centered with `transform`.
+@keyframes blue-menu-item-indicator-in-from-side {
+    from {
+        translate: -100% 0;
+        opacity: 0;
+    }
+}
+
+// The distance equals the indicator's bottom offset, so it never causes overflow.
+@keyframes blue-menu-item-indicator-in-from-below {
+    from {
+        translate: 0 0.125rem;
+        opacity: 0;
+    }
+}
+
 @keyframes enabledBlueAppPage {
     from {
         transform: scale(0.98);
