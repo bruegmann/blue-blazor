@@ -1,0 +1,33 @@
+﻿@{ /*docs {
+    "title": "Handle errors",
+    "description": "Exceptions thrown inside the callback are passed on to the caller, as long as you `await` the call. After `Run` the new state is already in the DOM, while the animation may still be running."
+} */ }
+@using BlueBlazor.Services
+@inject ViewTransitionService ViewTransitionService
+
+<Button Label="Save" OnClick="() => Save(false)" />
+<Button Label="Save with error" OnClick="() => Save(true)" />
+
+<p class="mt-3" role="status">@_message</p>
+
+@code {
+    private string _message = "Not saved yet";
+
+    private async Task Save(bool fail)
+    {
+        try
+        {
+            await ViewTransitionService.Run(async () =>
+            {
+                await Task.Delay(100); // Keep it short. The page is frozen until the callback is done.
+                if (fail) throw new InvalidOperationException("Saving failed");
+                _message = "Saved";
+                StateHasChanged();
+            });
+        }
+        catch (InvalidOperationException ex)
+        {
+            _message = ex.Message;
+        }
+    }
+}

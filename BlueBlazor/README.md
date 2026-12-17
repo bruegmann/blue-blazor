@@ -176,6 +176,25 @@ That means, you can use all of [Blue Web's JavaScript functions](https://bruegma
 
 ## Breaking changes
 
+### From v8 to v9
+
+`InlineEdit` no longer has its own `view-transition-name` by default. During a view transition, it now moves and fades together with its surroundings. To let fields move individually again, add the class `inline-edit-view-transition` to the `InlineEdit` or to any element around it:
+
+```diff
+- <div>
++ <div class="inline-edit-view-transition">
+      <InlineEdit ... />
+      <InlineEdit ... />
+  </div>
+```
+
+`ViewTransitionService.Run`:
+
+- Completes after the callback has run and the DOM is updated. Before, it completed right after the transition was requested. It still doesn't wait for the animation.
+- Passes exceptions of the callback on to the caller. Before, they were lost. If you `await` the call, make sure to handle them. If you discard the task (`_ = Run(...)`), you still won't notice them.
+- Runs the callback without a transition if the user prefers reduced motion.
+- `InvokeCallback` was removed. It was only used internally.
+
 ### From v7 to v8
 
 Dropped support for .NET 8 and .NET 9. Added .NET 11 as target framework.

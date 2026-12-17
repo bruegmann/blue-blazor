@@ -176,6 +176,25 @@ That means, you can use all of [Blue Web's JavaScript functions](https://bruegma
 
 ## Breaking changes
 
+### From v8 to v9
+
+`InlineEdit` no longer has its own `view-transition-name` by default. During a view transition, it now moves and fades together with its surroundings. To let fields move individually again, add the class `inline-edit-view-transition` to the `InlineEdit` or to any element around it:
+
+```diff
+- <div>
++ <div class="inline-edit-view-transition">
+      <InlineEdit ... />
+      <InlineEdit ... />
+  </div>
+```
+
+`ViewTransitionService.Run`:
+
+- Completes after the callback has run and the DOM is updated. Before, it completed right after the transition was requested. It still doesn't wait for the animation.
+- Passes exceptions of the callback on to the caller. Before, they were lost. If you `await` the call, make sure to handle them. If you discard the task (`_ = Run(...)`), you still won't notice them.
+- Runs the callback without a transition if the user prefers reduced motion.
+- `InvokeCallback` was removed. It was only used internally.
+
 ### From v7 to v8
 
 Dropped support for .NET 8 and .NET 9. Added .NET 11 as target framework.
@@ -1668,18 +1687,18 @@ Wrapper for native [fieldset element](https://developer.mozilla.org/docs/Web/HTM
 ```razor
 <FieldSet Legend="Choose your favorite monster" Card>
     <div class="form-check">
-        <input class="form-check-input" type="radio" id="kraken" name="monster" value="K" />
-        <label class="form-check-label" for="kraken">Kraken</label>
+        <input class="form-check-input" type="radio" id="kraken3" name="monster" value="K" />
+        <label class="form-check-label" for="kraken3">Kraken</label>
     </div>
 
     <div class="form-check">
-        <input class="form-check-input" type="radio" id="sasquatch" name="monster" value="S" />
-        <label class="form-check-label" for="sasquatch">Sasquatch</label>
+        <input class="form-check-input" type="radio" id="sasquatch3" name="monster" value="S" />
+        <label class="form-check-label" for="sasquatch3">Sasquatch</label>
     </div>
 
     <div class="form-check">
-        <input class="form-check-input" type="radio" id="mothman" name="monster" value="M" />
-        <label class="form-check-label" for="mothman">Mothman</label>
+        <input class="form-check-input" type="radio" id="mothman3" name="monster" value="M" />
+        <label class="form-check-label" for="mothman3">Mothman</label>
     </div>
 </FieldSet>
 ```
@@ -1739,6 +1758,10 @@ Take a look at the example in the docs to see how to use it.
 The component itself passes two cascading parameters down to its children:
 * `"ControlId"` with value `@Id`.
 * `"AutoFocus"` with value `true`.
+
+By default, an inline edit doesn't have its own `view-transition-name`. During a view transition it moves and fades together with its surroundings.
+If fields should move individually, add the class `inline-edit-view-transition` to the component or to any element around multiple inline edits.
+The name is generated from the ID, so IDs have to be unique. Use it only for small areas, because the browser has to animate every field separately.
 
 ### Basic Usage
 
@@ -1997,6 +2020,48 @@ else
 
 @code {
     private bool IsChecked { get; set; } = false;
+}
+
+```
+### View transition
+Add the class `inline-edit-view-transition` to an element around your inline edits (or to a single `InlineEdit`) to let each field move individually during a view transition. Without the class, the fields cross-fade with the page.
+```razor
+
+@using BlueBlazor.Services
+@inject ViewTransitionService ViewTransitionService
+
+<Button Label="Swap fields" OnClick="Swap" />
+
+<CascadingValue Name="EditMode" Value="true" IsFixed>
+    <div class="row mt-3">
+        <div class="col-md-6 vstack gap-3 inline-edit-view-transition">
+            <strong>With individual names</strong>
+            @foreach (var field in _fields)
+            {
+                <InlineEdit @key="field" Id="@($"vt-named-{field}")" Header="@field" ReadText="@field" />
+            }
+        </div>
+        <div class="col-md-6 vstack gap-3">
+            <strong>Default</strong>
+            @foreach (var field in _fields)
+            {
+                <InlineEdit @key="field" Id="@($"vt-default-{field}")" Header="@field" ReadText="@field" />
+            }
+        </div>
+    </div>
+</CascadingValue>
+
+@code {
+    private List<string> _fields = ["First", "Second"];
+
+    private async Task Swap()
+    {
+        await ViewTransitionService.Run(() =>
+        {
+            _fields.Reverse();
+            StateHasChanged();
+        });
+    }
 }
 
 ```

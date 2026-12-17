@@ -21,7 +21,7 @@ public class Helper
         string storiesPath = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "BlueBlazor.Docs", "Stories");
         string dataPath = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "BlueBlazor.Docs", "wwwroot", "data");
 
-        string xmlDocumentationPath = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "BlueBlazor", "bin", "Debug", "net8.0", "BlueBlazor.xml");
+        string xmlDocumentationPath = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "BlueBlazor", "bin", "Debug", "net10.0", "BlueBlazor.xml");
 
         string componentNamespace = "BlueBlazor.Components";
         string assemblyName = "BlueBlazor";

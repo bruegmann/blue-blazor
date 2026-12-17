@@ -1,11 +1,15 @@
 ﻿@media not (prefers-reduced-motion: reduce) {
-    .inline-edit {
+    /* Opt-in, on the component itself or on any element around it. Every name is an extra layer to animate. */
+    .inline-edit.inline-edit-view-transition,
+    .inline-edit-view-transition .inline-edit {
         view-transition-name: var(--vtn);
     }
 }
 
 .inline-edit {
     position: relative;
+    /* Same stacking with and without view-transition-name */
+    isolation: isolate;
 }
 
 .inline-edit:has(.inline-edit-submit) {

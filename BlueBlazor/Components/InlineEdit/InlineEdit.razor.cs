@@ -15,6 +15,10 @@ namespace BlueBlazor.Components;
 /// The component itself passes two cascading parameters down to its children:
 /// * `"ControlId"` with value `@Id`.
 /// * `"AutoFocus"` with value `true`.
+///
+/// By default, an inline edit doesn't have its own `view-transition-name`. During a view transition it moves and fades together with its surroundings.
+/// If fields should move individually, add the class `inline-edit-view-transition` to the component or to any element around multiple inline edits.
+/// The name is generated from the ID, so IDs have to be unique. Use it only for small areas, because the browser has to animate every field separately.
 /// </summary>
 public partial class InlineEdit : BlueComponentBase
 {

@@ -1,4 +1,7 @@
-﻿@using BlueBlazor.Services
+﻿@{ /*docs {
+    "description": "A `view-transition-name` must not be used by two rendered elements at the same time, otherwise the browser skips the whole transition. If your component can be used multiple times on a page, generate the name with `CreateId`."
+} */ }
+@using BlueBlazor.Services
 @inject ViewTransitionService ViewTransitionService
 
 @if (Position == "left")
@@ -37,18 +40,18 @@ else
 
     private string Position { get; set; } = "left";
 
-    private void MoveToLeft()
+    private async Task MoveToLeft()
     {
-        _ = ViewTransitionService.Run(() =>
+        await ViewTransitionService.Run(() =>
         {
             Position = "left";
             StateHasChanged();
         });
     }
 
-    private void MoveToRight()
+    private async Task MoveToRight()
     {
-        _ = ViewTransitionService.Run(() =>
+        await ViewTransitionService.Run(() =>
         {
             Position = "right";
             StateHasChanged();

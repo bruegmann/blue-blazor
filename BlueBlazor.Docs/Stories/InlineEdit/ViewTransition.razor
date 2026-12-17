@@ -1,0 +1,40 @@
+﻿@{ /*docs {
+    "title": "View transition",
+    "description": "Add the class `inline-edit-view-transition` to an element around your inline edits (or to a single `InlineEdit`) to let each field move individually during a view transition. Without the class, the fields cross-fade with the page."
+} */ }
+@using BlueBlazor.Services
+@inject ViewTransitionService ViewTransitionService
+
+<Button Label="Swap fields" OnClick="Swap" />
+
+<CascadingValue Name="EditMode" Value="true" IsFixed>
+    <div class="row mt-3">
+        <div class="col-md-6 vstack gap-3 inline-edit-view-transition">
+            <strong>With individual names</strong>
+            @foreach (var field in _fields)
+            {
+                <InlineEdit @key="field" Id="@($"vt-named-{field}")" Header="@field" ReadText="@field" />
+            }
+        </div>
+        <div class="col-md-6 vstack gap-3">
+            <strong>Default</strong>
+            @foreach (var field in _fields)
+            {
+                <InlineEdit @key="field" Id="@($"vt-default-{field}")" Header="@field" ReadText="@field" />
+            }
+        </div>
+    </div>
+</CascadingValue>
+
+@code {
+    private List<string> _fields = ["First", "Second"];
+
+    private async Task Swap()
+    {
+        await ViewTransitionService.Run(() =>
+        {
+            _fields.Reverse();
+            StateHasChanged();
+        });
+    }
+}

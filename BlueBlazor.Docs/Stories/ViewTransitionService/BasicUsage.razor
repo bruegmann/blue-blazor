@@ -1,4 +1,7 @@
-﻿@using BlueBlazor.Services
+﻿@{ /*docs {
+    "description": "Change the state inside the callback and `await` the call. Users who prefer reduced motion get the new state without an animation, you don't have to do anything for that."
+} */ }
+@using BlueBlazor.Services
 @inject ViewTransitionService ViewTransitionService
 
 <div class="row">
@@ -25,18 +28,18 @@
 @code {
     private string Position { get; set; } = "left";
 
-    private void MoveToLeft()
+    private async Task MoveToLeft()
     {
-        _ = ViewTransitionService.Run(() =>
+        await ViewTransitionService.Run(() =>
         {
             Position = "left";
             StateHasChanged();
         });
     }
 
-    private void MoveToRight()
+    private async Task MoveToRight()
     {
-        _ = ViewTransitionService.Run(() =>
+        await ViewTransitionService.Run(() =>
         {
             Position = "right";
             StateHasChanged();

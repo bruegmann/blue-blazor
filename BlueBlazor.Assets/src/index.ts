@@ -126,14 +126,26 @@ export function beforeStart(options: any) {
 }
 
 
-function startViewTransition(dotNetHelper: any, methodName: string, callbackId: string) {
-    const callback = () => dotNetHelper.invokeMethodAsync(methodName, callbackId)
+/**
+ * Resolves when the callback has run and the DOM is updated, without waiting for the animation.
+ * Rejects only if the callback fails.
+ */
+async function startViewTransition(dotNetHelper: any, methodName: string) {
+    const callback = (): Promise<void> => dotNetHelper.invokeMethodAsync(methodName)
 
-    if (document.startViewTransition) {
-        document.startViewTransition(callback)
-    } else {
-        callback() // Fallback for not supported browsers
+    if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        await callback()
+        return
     }
+
+    const transition = document.startViewTransition(callback)
+
+    // These reject when the browser skips the animation, e.g. because of a duplicate name, a hidden document
+    // or a newer transition. The callback still runs, so there is nothing to handle.
+    transition.ready.catch(() => {})
+    transition.finished.catch(() => {})
+
+    await transition.updateCallbackDone
 }
 
 declare global {
